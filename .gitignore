@@ -1,0 +1,19 @@
+# Reference repositories
+/hyperframes/
+
+# Raw video footage (individual files can exceed GitHub's 100MB limit)
+/video_footage/
+
+# Rendered outputs
+/*.mp4
+
+# Thumbnails and caching
+.thumbnails/
+.cache/
+
+# System and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.gemini/
