@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>Repair Workflow Tutorial</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: #080a13;
+      font-family: 'Outfit', sans-serif;
+      color: #ffffff;
+    }
+    
+    .bg-gradient {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, #171d3d 0%, #080a13 100%);
+      z-index: 1;
+    }
+
+    /* Browser Mockup styling */
+    .browser-mockup {
+      position: absolute;
+      top: 60px;
+      left: 160px;
+      width: 1600px;
+      height: 900px;
+      background: #101524;
+      border-radius: 20px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 100px rgba(79, 70, 229, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      z-index: 2;
+      opacity: 0;
+    }
+    .browser-header {
+      height: 56px;
+      background: #161c2e;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .browser-dots {
+      display: flex;
+      gap: 8px;
+      width: 120px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #eab308; }
+    .dot-green { background: #22c55e; }
+
+    .browser-address {
+      background: #0f1322;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 6px 20px;
+      width: 700px;
+      color: #94a3b8;
+      font-size: 15px;
+      text-align: center;
+      font-family: monospace;
+      letter-spacing: 0.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .browser-speed {
+      font-size: 15px;
+      font-weight: 600;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      width: 120px;
+      text-align: center;
+    }
+    .browser-body {
+      flex: 1;
+      position: relative;
+      background: #000;
+      overflow: hidden;
+    }
+    .video-clip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    /* HUD overlays */
+    .hud-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+    }
+    .step-indicator {
+      position: absolute;
+      top: 88px;
+      right: 190px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 8px 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .bottom-banner {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1200px;
+      height: 80px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      padding: 0 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .banner-badge {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+      padding: 6px 16px;
+      border-radius: 8px;
+      margin-right: 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .banner-text {
+      font-size: 22px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* Transition Screens */
+    .transition-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      opacity: 0;
+    }
+    .transition-content {
+      text-align: center;
+    }
+    .transition-step {
+      font-size: 160px;
+      font-weight: 900;
+      color: #1e293b;
+      opacity: 0.08;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+    .transition-title {
+      font-size: 64px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: -30px;
+      letter-spacing: -1px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Composition root -->
+  <div id="root" data-composition-id="main" data-start="0" data-duration="287.3" data-width="1920" data-height="1080">
+    
+    <!-- Deep Gradient Background -->
+    <div class="bg-gradient"></div>
+    
+    <!-- Browser Mockup Container -->
+    <div id="browser-mockup" class="browser-mockup">
+      <!-- Browser Top Bar -->
+      <div class="browser-header">
+        <div class="browser-dots">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <div class="browser-address" id="browser-url">https://chubb-portal.company.com/work-orders</div>
+        <div class="browser-speed" id="speed-badge">⚡ 5x Speed</div>
+      </div>
+      
+      <!-- Video Screen Area -->
+      <div class="browser-body">
+        <video id="video-1" class="video-clip clip" data-start="3" data-duration="45.5" data-track-index="1" data-playback-rate="5" src="video_footage/1.open job.mp4" muted playsinline></video>
+        <video id="video-2" class="video-clip clip" data-start="51.5" data-duration="34.4" data-track-index="1" data-playback-rate="3" src="video_footage/2. อัพเดทสถานะลูกค้าจัดส่งเครื่องเข้ามาที่ SHE.mp4" muted playsinline></video>
+        <video id="video-3" class="video-clip clip" data-start="88.9" data-duration="20.6" data-track-index="1" data-playback-rate="2.5" src="video_footage/3.อัพเดทสถานะได้รับสินค้าจากลูกค้า.mp4" muted playsinline></video>
+        <video id="video-4" class="video-clip clip" data-start="112.5" data-duration="31.1" data-track-index="1" data-playback-rate="3" src="video_footage/4 อัพเดทสถานะจัดส่งเข้าศูนย์บริการ .mp4" muted playsinline></video>
+        <video id="video-5" class="video-clip clip" data-start="146.6" data-duration="23.1" data-track-index="1" data-playback-rate="3" src="video_footage/5.ได้ใบเสนอราคาจากศูนย์และส่งให้chubb.mp4" muted playsinline></video>
+        <video id="video-6" class="video-clip clip" data-start="172.7" data-duration="22.5" data-track-index="1" data-playback-rate="3" src="video_footage/6.อัพเดทหลังจาก Chubb อนุมัติซ่อม .mp4" muted playsinline></video>
+        <video id="video-7" class="video-clip clip" data-start="198.2" data-duration="29.8" data-track-index="1" data-playback-rate="3" src="video_footage/7.อัพเดทสถานะหลังเครื่องซ่อมเสร็จ.mp4" muted playsinline></video>
+        <video id="video-8" class="video-clip clip" data-start="231" data-duration="25.3" data-track-index="1" data-playback-rate="3" src="video_footage/8.อัพเดทสถานะจัดส่งตัวเครื่องคืนลูกค้า .mp4" muted playsinline></video>
+        <video id="video-9" class="video-clip clip" data-start="259.3" data-duration="28.0" data-track-index="1" data-playback-rate="4" src="video_footage/9.ปิดงาน.mp4" muted playsinline></video>
+      </div>
+    </div>
+
+    <!-- UI Overlay for steps -->
+    <div class="hud-overlay" id="hud">
+      <div class="step-indicator" id="step-indicator">ขั้นตอนที่ 1 / 9</div>
+      <div class="bottom-banner">
+        <div class="banner-badge" id="action-badge">กรอกข้อมูล</div>
+        <div class="banner-text" id="status-text">กรอกข้อมูลลูกค้าและเปิดงานใน Chubb Portal</div>
+      </div>
+    </div>
+
+    <!-- Transition Slides -->
+    <div class="transition-overlay" id="transition-screen">
+      <div class="transition-content">
+        <div class="transition-step" id="trans-step-num">STEP 01</div>
+        <h2 class="transition-title" id="trans-step-title">รับข้อมูลลูกค้าและเปิดงาน</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const mainTl = gsap.timeline({ paused: true });
+
+    // Function to register a transition scene (3s total)
+    function addTransition(time, stepNum, title) {
+      mainTl.set("#transition-screen", { display: "flex", opacity: 1 }, time);
+      mainTl.set("#trans-step-num", { innerText: stepNum }, time);
+      mainTl.set("#trans-step-title", { innerText: title }, time);
+      mainTl.set("#browser-mockup", { opacity: 0 }, time);
+      mainTl.set("#hud", { opacity: 0 }, time);
+      
+      // Animated slide/fade effects
+      mainTl.fromTo("#trans-step-num", { opacity: 0, y: 60 }, { opacity: 0.08, y: 0, duration: 0.8, ease: "power3.out" }, time + 0.1);
+      mainTl.fromTo("#trans-step-title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, time + 0.3);
+      
+      // Smooth fade out
+      mainTl.to("#transition-screen", { opacity: 0, duration: 0.5, ease: "power2.inOut" }, time + 2.5);
+      mainTl.set("#transition-screen", { display: "none" }, time + 3.0);
+    }
+
+    // Function to register a video step
+    function addVideoStep(time, duration, stepIdx, videoId, url, speedText, badgeText, statusText) {
+      // Show browser frame and HUD HUD
+      mainTl.set("#browser-mockup", { opacity: 1 }, time);
+      mainTl.set("#hud", { opacity: 1 }, time);
+      
+      // Update details
+      mainTl.set("#browser-url", { innerText: url }, time);
+      mainTl.set("#speed-badge", { innerText: speedText }, time);
+      mainTl.set("#step-indicator", { innerText: `ขั้นตอนที่ ${stepIdx} / 9` }, time);
+      mainTl.set("#action-badge", { innerText: badgeText }, time);
+      mainTl.set("#status-text", { innerText: statusText }, time);
+      
+      // Toggle video elements display
+      for (let i = 1; i <= 9; i++) {
+        mainTl.set(`#video-${i}`, { display: i === videoId ? "block" : "none" }, time);
+      }
+    }
+
+    // --- Timeline Definitions ---
+
+    // 1. Transition 1 & Step 1
+    addTransition(0.0, "STEP 01", "รับข้อมูลลูกค้าและเปิดงาน");
+    addVideoStep(3.0, 45.5, 1, 1, "https://chubb-portal.company.com/work-orders/new", "⚡ 5x Speed", "กรอกข้อมูล", "รับข้อมูลลูกค้าและเปิดงานลงระบบ Chubb Portal");
+
+    // 2. Transition 2 & Step 2
+    addTransition(48.5, "STEP 02", "แจ้งลูกค้าและทำรายการจองจัดส่ง");
+    addVideoStep(51.5, 34.4, 2, 2, "https://chubb-portal.company.com/work-orders/shipping", "⚡ 3x Speed", "อัปเดตสถานะ", "โทรแจ้งลูกค้าเพื่อยืนยันการเปิดงาน และทำรายการจองคิวรับเครื่อง");
+
+    // 3. Transition 3 & Step 3
+    addTransition(85.9, "STEP 03", "ได้รับเครื่องลูกค้าและตรวจเช็คสภาพ");
+    addVideoStep(88.9, 20.6, 3, 3, "https://internal.company.com/logistics/receive-unboxing", "⚡ 2.5x Speed", "ตรวจเช็คสภาพ", "ได้รับพัสดุและเปิดกล่อง (Unbox) เพื่อบันทึกสภาพเครื่องเบื้องต้น");
+
+    // 4. Transition 4 & Step 4
+    addTransition(109.5, "STEP 04", "จัดส่งเครื่องเข้าศูนย์บริการ");
+    addVideoStep(112.5, 31.1, 4, 4, "https://chubb-portal.company.com/work-orders/service-center", "⚡ 3x Speed", "จัดส่งเข้าศูนย์", "ส่งตัวเครื่องให้แผนกช่าง/ศูนย์ประเมินอาการ และบันทึกข้อมูลเข้าระบบ");
+
+    // 5. Transition 5 & Step 5
+    addTransition(143.6, "STEP 05", "ส่งใบเสนอราคาให้ Chubb ประกันภัย");
+    addVideoStep(146.6, 23.1, 5, 5, "https://mail.company.com/insurance/claims", "⚡ 3x Speed", "ส่งใบเสนอราคา", "รับใบประเมินราคาและเสนอส่งพิจารณาการอนุมัติเคลมซ่อมกับทาง Chubb");
+
+    // 6. Transition 6 & Step 6
+    addTransition(169.7, "STEP 06", "อัปเดตสถานะหลังได้รับอนุมัติซ่อม");
+    addVideoStep(172.7, 22.5, 6, 6, "https://chubb-portal.company.com/work-orders/repair-approval", "⚡ 3x Speed", "อนุมัติซ่อม", "ได้รับอนุมัติซ่อมและบันทึกอัปเดตสถานะก่อนเริ่มงานซ่อม");
+
+    // 7. Transition 7 & Step 7
+    addTransition(195.2, "STEP 07", "ช่างดำเนินซ่อมเครื่องเสร็จสิ้น");
+    addVideoStep(198.2, 29.8, 7, 7, "https://chubb-portal.company.com/work-orders/repair-complete", "⚡ 3x Speed", "ซ่อมเสร็จสิ้น", "รับเครื่องจากฝ่ายซ่อมที่ดำเนินการเปลี่ยนอะไหล่เสร็จสิ้น");
+
+    // 8. Transition 8 & Step 8
+    addTransition(228.0, "STEP 08", "จัดส่งตัวเครื่องคืนให้ลูกค้า");
+    addVideoStep(231.0, 25.3, 8, 8, "https://chubb-portal.company.com/work-orders/return-delivery", "⚡ 3x Speed", "ส่งเครื่องคืน", "ห่อพัสดุและจัดส่งเครื่องคืนให้ลูกค้าพร้อมลงทะเบียนเลข Tracking");
+
+    // 9. Transition 9 & Step 9
+    addTransition(256.3, "STEP 09", "ตรวจสอบจัดส่งและปิดงาน");
+    addVideoStep(259.3, 28.0, 9, 9, "https://chubb-portal.company.com/work-orders/complete-close", "⚡ 4x Speed", "ปิดงาน", "ยืนยันการรับพัสดุของลูกค้า และปิดงาน (Close Job) บนระบบ Chubb Portal");
+
+    // Register timeline with HyperFrames
+    window.__timelines = window.__timelines || {};
+    window.__timelines.main = mainTl;
+  </script>
+</body>
+</html>
